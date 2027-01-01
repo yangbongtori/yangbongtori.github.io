@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' https://static.cloudflareinsights.com; connect-src https://cloudflareinsights.com; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <title>물타기 계산기 | 양봉토리</title>
@@ -19,7 +19,7 @@
 <link rel="canonical" href="https://yangbongtori.github.io/">
 <meta name="theme-color" content="#F2F4F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F131A" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 :root{color-scheme:light dark;--bg:#F2F4F7;--card:#fff;--fg:#151B26;--sub:#4F5B6C;--line:#CDD3DC;--soft:#F2F4F7;--red:#D92D20;--blue:#1D5FD1;--on:#fff}
 @media (prefers-color-scheme:dark){:root{--bg:#0F131A;--card:#181E28;--fg:#E9EDF4;--sub:#A9B2C1;--line:#3A4354;--soft:#222A37;--red:#FF6F61;--blue:#74A7FF;--on:#17100F}}
@@ -249,7 +249,7 @@ table{font-size:13px}th,td{padding-left:5px}
 <details><summary>물타기하면 손실이 줄어드나요?</summary><p>아니요. 평단만 내려가고 걸린 돈은 커집니다. 산 뒤에 값이 더 빠지면 잃는 돈도 그만큼 늘어납니다.</p></details>
 <details><summary>본전 값은 어떻게 구하나요?</summary><p>수수료를 비우면 새 평단이 본전 값입니다. 수수료를 넣으면 새 평단 × (1 + 수수료) ÷ (1 − 수수료)입니다.</p></details>
 <details><summary>수수료는 어떻게 넣나요?</summary><p>한 번 사고팔 때의 비율을 %로 넣습니다. 지금 가진 것과 추가 매수에 같은 비율로, 살 때와 팔 때 모두 셈합니다. 세금과 환전 비용은 넣지 않습니다.<br>(참고: 업비트 원화마켓 기본 0.05%)</p></details>
-<details><summary>넣은 숫자가 저장되나요?</summary><p>저장되지 않고 어디로도 보내지 않습니다. 링크 복사를 누르면 주소의 # 뒤에만 숫자가 담기니, 그 링크를 받은 사람은 숫자를 볼 수 있습니다.</p></details>
+<details><summary>넣은 숫자가 저장되나요?</summary><p>저장되지 않고 어디로도 보내지 않습니다. 방문 수만 쿠키 없이 셉니다. 링크 복사를 누르면 주소의 # 뒤에만 숫자가 담기니, 그 링크를 받은 사람은 숫자를 볼 수 있습니다.</p></details>
 <p>입력한 숫자로만 계산하는 도구이며 투자 권유가 아닙니다.</p>
 </footer>
 </div>
@@ -645,7 +645,7 @@ async function copy(button, text) {
   button.timer = setTimeout(() => button.textContent = label, 2000);
 }
 // 링크 복사는 ?utm_source 를 뺀 기본 주소만
-const pageUrl = () => location.origin + location.pathname;
+const pageUrl = () => location.origin + '/';
 $('copy').onclick = () => {
   const v = state(), r = calc(v).result;
   if (!r) return;
@@ -693,6 +693,16 @@ function start() {
 }
 addEventListener('hashchange', start);
 start();
+</script>
+<script>
+// 숫자를 읽어 들인 뒤 # 뒤를 먼저 지우고, 그다음에 세는 파일을 부른다
+const stripHash = () => { if (location.hash) history.replaceState(null, '', location.pathname); };
+stripHash(); addEventListener('hashchange', stripHash);
+if (location.protocol === 'https:') {
+  const s = document.createElement('script');
+  s.type = 'module'; s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  s.dataset.cfBeacon = JSON.stringify({token: '72dcc4c6ebce4287b518a6501e3133ce', spa: false}); document.body.append(s);
+}
 </script>
 </body>
 </html>
