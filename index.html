@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>물타기 계산기 | 양봉토리</title>
+<meta name="description" content="더 사면 평단이 얼마가 되는지, 더 빠지면 얼마를 잃는지 바로 봅니다. 국내 주식, 미국 주식, 코인.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="물타기 계산기">
+<meta property="og:description" content="더 사면 평단이 얼마가 되는지, 더 빠지면 얼마를 잃는지 바로 봅니다.">
+<meta property="og:url" content="https://yangbongtori.github.io/">
+<meta property="og:image" content="https://yangbongtori.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="canonical" href="https://yangbongtori.github.io/">
+<meta name="theme-color" content="#F2F4F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F131A" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light dark;--bg:#F2F4F7;--card:#fff;--fg:#151B26;--sub:#4F5B6C;--line:#CDD3DC;--soft:#F2F4F7;--red:#D92D20;--blue:#1D5FD1;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0F131A;--card:#181E28;--fg:#E9EDF4;--sub:#A9B2C1;--line:#3A4354;--soft:#222A37;--red:#FF6F61;--blue:#74A7FF;--on:#17100F}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-bottom:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 'Pretendard','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
+.wrap{max-width:520px;margin:auto;padding:16px max(12px,env(safe-area-inset-right)) calc(88px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+header{padding:0 4px 12px}
+.brand{font-size:13px;font-weight:700;color:var(--sub);margin:0}
+h1{font-size:26px;line-height:1.3;margin:2px 0 4px;letter-spacing:-.02em}
+header p:last-child{margin:0;color:var(--sub);font-size:15px}
+h2{font-size:17px;margin:0 0 10px;line-height:1.4}
+section,.box{background:var(--card);border-radius:12px;padding:16px;margin:0 0 10px}
+#card{border-radius:18px;padding:16px;border:1px solid var(--line)}
+#example{margin:0 0 8px;font-size:13px;font-weight:700;background:var(--soft);border-radius:8px;padding:6px 10px}
+.cap{margin:0;color:var(--sub);font-size:14px;font-weight:700}
+#big{display:block;font-size:42px;line-height:1.2;font-weight:800;color:var(--red);letter-spacing:-.02em;white-space:nowrap}
+#fromto{margin:2px 0 0;font-size:15px;color:var(--sub)}
+#pct{margin:0;font-size:16px;font-weight:700;color:var(--fg)}
+.up{color:var(--red)!important}.down{color:var(--blue)!important}
+.empty #big{color:var(--sub)}
+.empty .tiles{display:none}
+.empty #msg{margin-top:4px;font-size:15px}
+#plot{position:relative;height:94px;margin:10px 4px 6px}
+#plot .axis,#gap{position:absolute;left:0;right:0;top:46px;height:4px;border-radius:2px;background:var(--line)}
+#gap{right:auto;background:var(--red);opacity:.45}
+.dot{position:absolute;top:38px;width:14px;height:14px;margin-left:-10px;border-radius:50%;border:3px solid var(--card);box-sizing:content-box;background:var(--sub)}
+.tag{position:absolute;font-size:12px;line-height:16px;white-space:nowrap;text-align:center;color:var(--sub)}
+.tag b{display:block;font-size:13px}
+.dot.new{background:var(--red)}.tag.new{color:var(--red)}
+.dot.now{background:var(--card);border:3px solid var(--fg);width:10px;height:10px;margin:2px 0 0 -8px}.tag.now{color:var(--fg)}
+.stem{position:absolute;width:1px;top:0;height:0;background:var(--line)}
+@media (prefers-reduced-motion:no-preference){.dot,.tag,.stem,#gap{transition:left .35s ease,top .35s ease,width .35s ease}}
+.tiles{display:grid;grid-template-columns:.75fr 1.2fr 1.15fr;gap:6px;margin:0}
+.tiles div{background:var(--soft);border-radius:8px;padding:7px 8px;min-width:0}
+.tiles dt{font-size:12px;color:var(--sub);white-space:nowrap}
+.tiles dd{margin:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden}
+.note{margin:6px 0 0;font-size:13px;color:var(--sub)}
+#msg{margin:8px 0 0;font-size:14px;font-weight:700}
+#msg:empty{display:none}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin:0 0 10px}
+section .seg{background:var(--soft)}
+button{font:inherit;font-size:15px;font-weight:700;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:46px;padding:8px 12px;cursor:pointer;touch-action:manipulation}
+.seg button{border:0;background:none;min-height:44px;padding:6px 4px}
+.seg button[aria-pressed="true"]{background:var(--red);color:var(--on)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+label{display:block;min-width:0;font-size:13px;color:var(--sub);font-weight:700}
+.field{display:flex;align-items:center;margin-top:3px;border:1px solid var(--line);border-radius:10px;background:var(--card);min-height:50px}
+.field:focus-within{outline:3px solid var(--blue);outline-offset:1px}
+.field input{flex:1;width:100%;min-width:0;border:0;background:none;color:var(--fg);font:inherit;font-size:17px;font-weight:600;padding:11px 4px 11px 12px;text-align:right;outline:0}
+.field span{padding:0 10px 0 2px;font-size:14px;white-space:nowrap}
+.field:has([aria-invalid="true"]){border:2px solid var(--red)}
+.row{margin:0 0 12px}
+.rowhead{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.rowhead b{font-size:15px}
+.del{min-height:44px;border:0;background:none;color:var(--sub);padding:6px 4px 6px 16px}
+#add{width:100%;border-style:dashed}
+button:disabled{opacity:.45;cursor:default}
+.opt{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+.vs div{border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
+.vs dt{font-size:13px;color:var(--sub);font-weight:700}
+.vs dd{margin:0;font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden}
+#stopline{margin:10px 0 0;font-size:15px}
+summary{font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer}
+summary::before{content:'+';font-size:20px;width:14px}
+details[open]>summary::before{content:'−'}
+.box{padding:4px 16px}
+.box[open]{padding-bottom:16px}
+#tout{margin:10px 0 0;font-weight:700}
+#tabwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
+th,td{text-align:right;padding:8px 0 8px 8px;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--sub)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+tr:last-child td{border-bottom:0}
+.stack,.stack tbody,.stack tr,.stack td{display:block;white-space:normal}
+.stack thead{display:none}
+.stack tr{border-bottom:1px solid var(--line);padding:6px 0}
+.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;overflow-wrap:anywhere}
+.stack td::before{content:attr(data-k);color:var(--sub)}
+.stack td:first-child{font-weight:700}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 20px}
+#manual{width:100%;font:inherit;font-size:16px;color:var(--fg);background:var(--card);margin:0 0 12px}
+footer{padding:0 4px;font-size:14px;color:var(--sub)}
+footer h2{color:var(--fg);margin-top:20px}
+footer details{border-bottom:1px solid var(--line)}
+footer summary{color:var(--fg)}
+footer details p{margin:0 0 12px 22px}
+footer a{color:var(--fg);font-weight:700;display:inline-block;padding:12px 0}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:0 10px;background:var(--card);border-top:2px solid var(--red);padding:10px 12px calc(10px + env(safe-area-inset-bottom));font-weight:700;border-radius:0;width:100%;border-width:2px 0 0}
+#bar b{font-size:20px;color:var(--red);overflow-wrap:anywhere}
+@media (max-width:359px){
+.tiles{grid-template-columns:1fr;gap:3px}
+.tiles div{padding:3px 8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tiles dd{flex:1;text-align:right}
+.opt{grid-template-columns:1fr 1fr}.opt label:first-child{grid-column:1/-1}
+.two{gap:6px}.field input{font-size:17px;padding-left:6px}.field span{padding-right:6px;font-size:13px}
+section{padding:14px 12px}
+#card{padding:10px 12px}#example{margin-bottom:4px;padding:3px 8px;font-size:12px}#big{font-size:36px}#plot{margin:4px 4px}
+h1{font-size:23px}header{padding-bottom:8px}header p:last-child{font-size:14px;line-height:1.45}.note{margin-top:3px}
+table{font-size:13px}th,td{padding-left:5px}
+}
+@media (min-width:960px){
+.wrap{max-width:980px;padding-top:32px;padding-bottom:40px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:20px;align-items:start}
+#side{grid-column:2;grid-row:1}
+#side section:last-child{margin:0}
+#card{margin-bottom:10px}
+.left{grid-column:1;grid-row:1}
+#bar{display:none}
+}
+@media (min-width:960px) and (min-height:700px){#side{position:sticky;top:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<p class="brand">양봉토리</p>
+<h1>물타기 계산기</h1>
+<p>더 사면 평단이 얼마가 되는지,<br>더 빠지면 얼마를 잃는지 바로 봅니다.</p>
+</header>
+<noscript><p>이 계산기는 브라우저에서 자바스크립트를 켜야 움직입니다.</p></noscript>
+<div class="cols">
+<div id="side">
+<section id="card" aria-label="계산 결과">
+<p id="example">예시 숫자입니다. 내 숫자로 바꿔 넣으세요</p>
+<p class="cap">새 평단</p>
+<output id="big" aria-live="polite">–</output>
+<p id="fromto"></p>
+<p id="pct"></p>
+<div id="plot" aria-hidden="true"><div class="axis"></div><div id="gap"></div></div>
+<dl class="tiles">
+<div><dt>총 수량</dt><dd id="tqty">–</dd></div>
+<div><dt>총 들어간 돈</dt><dd id="tcost">–</dd></div>
+<div><dt id="trisecap">본전까지 오름폭</dt><dd id="trise">–</dd></div>
+</dl>
+<p class="note" id="basis"></p>
+<p id="msg" role="status"></p>
+</section>
+</div>
+
+<div class="left">
+<div class="seg" role="group" aria-label="시장" id="market">
+<button type="button" data-v="kr" aria-pressed="true">국내 주식</button>
+<button type="button" data-v="us" aria-pressed="false">미국 주식</button>
+<button type="button" data-v="coin" aria-pressed="false">코인</button>
+</div>
+<div class="seg" role="group" aria-label="코인 값 단위" id="cur" hidden>
+<button type="button" data-v="krw" aria-pressed="true">원</button>
+<button type="button" data-v="usdt" aria-pressed="false">달러(USDT)</button>
+</div>
+
+<section>
+<h2>지금 가진 것</h2>
+<div class="two">
+<label>평단<span class="field"><input id="p0" inputmode="decimal" autocomplete="off"><span class="money"></span></span></label>
+<label>수량<span class="field"><input id="q0" inputmode="decimal" autocomplete="off"><span class="unit"></span></span></label>
+</div>
+</section>
+
+<section>
+<h2>추가 매수</h2>
+<div class="seg" role="group" aria-label="넣는 방식" id="mode">
+<button type="button" data-v="a" aria-pressed="true">금액으로</button>
+<button type="button" data-v="q" aria-pressed="false">수량으로</button>
+</div>
+<div id="rows"></div>
+<button type="button" id="add">차수 더하기</button>
+<p class="note" id="left"></p>
+</section>
+
+<section>
+<h2>현재가, 수수료, 손절 (선택)</h2>
+<div class="opt">
+<label>현재가<span class="field"><input id="now" inputmode="decimal" autocomplete="off"><span class="money"></span></span></label>
+<label>수수료<span class="field"><input id="fee" inputmode="decimal" autocomplete="off"><span>%</span></span></label>
+<label>손절<span class="field"><input id="cut" inputmode="decimal" autocomplete="off"><span>%</span></span></label>
+</div>
+</section>
+
+<section id="drop">
+<h2>더 빠지면</h2>
+<p class="note" id="dropnote" style="margin:-6px 0 10px"></p>
+<dl class="vs">
+<div><dt>안 사고 그대로</dt><dd id="lnow">–</dd></div>
+<div><dt>다 샀을 때</dt><dd id="lall">–</dd></div>
+</dl>
+<p id="stopline"></p>
+</section>
+
+<details class="box">
+<summary>목표 평단 거꾸로 계산</summary>
+<div class="two">
+<label>목표 평단<span class="field"><input id="tp" inputmode="decimal" autocomplete="off"><span class="money"></span></span></label>
+<label>살 값<span class="field"><input id="tb" inputmode="decimal" autocomplete="off"><span class="money"></span></span></label>
+</div>
+<p id="tout" role="status"></p>
+</details>
+
+<section id="tabsec">
+<h2>차수별</h2>
+<div id="tabwrap"><table><thead><tr><th>차수</th><th>평단</th><th>총 수량</th><th>들어간 돈</th></tr></thead><tbody id="tbody"></tbody></table></div>
+</section>
+
+<div class="acts">
+<button type="button" id="copy">결과 복사</button>
+<button type="button" id="link">링크 복사</button>
+<button type="button" id="reset">처음으로</button>
+<button type="button" id="clear">비우기</button>
+</div>
+<textarea id="manual" rows="8" readonly hidden aria-label="복사할 글"></textarea>
+
+<footer>
+<h2>계산 식</h2>
+<p>새 평단 = (기존 평단 × 기존 수량 + 살 값 × 살 수량) ÷ 총 수량</p>
+<p>예: 72,000원에 50주를 가진 사람이 65,000원에 15주를 더 사면 (3,600,000 + 975,000) ÷ 65 = 70,384.6원입니다.</p>
+<h2>자주 묻는 질문</h2>
+<details><summary>물타기하면 손실이 줄어드나요?</summary><p>아니요. 평단만 내려가고 걸린 돈은 커집니다. 산 뒤에 값이 더 빠지면 잃는 돈도 그만큼 늘어납니다.</p></details>
+<details><summary>본전 값은 어떻게 구하나요?</summary><p>수수료를 비우면 새 평단이 본전 값입니다. 수수료를 넣으면 새 평단 × (1 + 수수료) ÷ (1 − 수수료)입니다.</p></details>
+<details><summary>수수료는 어떻게 넣나요?</summary><p>한 번 사고팔 때의 비율을 %로 넣습니다. 지금 가진 것과 추가 매수에 같은 비율로, 살 때와 팔 때 모두 셈합니다. 세금과 환전 비용은 넣지 않습니다.</p></details>
+<details><summary>넣은 숫자가 저장되나요?</summary><p>저장되지 않고 어디로도 보내지 않습니다. 링크 복사를 누르면 주소의 # 뒤에만 숫자가 담기니, 그 링크를 받은 사람은 숫자를 볼 수 있습니다.</p></details>
+<p>입력한 숫자로만 계산하는 도구이며 투자 권유가 아닙니다.</p>
+<a href="https://t.me/yangbong_tori" rel="noopener noreferrer" target="_blank">양봉토리 무료방</a>
+</footer>
+</div>
+</div>
+</div>
+<button type="button" id="bar" hidden><span>새 평단</span><b id="barv"></b></button>
+<script>
+/*calc-start*/
+const UNIT = {kr: 1, us: 1e6, coin: 1e8};
+const MAXROWS = 9; // 1차(지금 가진 것) + 추가 9번 = 10차
+
+function num(text) {
+  const s = String(text ?? '').replace(/,/g, '').trim();
+  return /^(\d+\.?\d*|\.\d+)$/.test(s) && Number(s) <= 1e15 ? Number(s) : NaN;
+}
+const has = t => String(t ?? '').trim() !== '';
+// 1.9999999999999998 같은 오차로 한 주가 빠지지 않게 아주 조금 여유
+const floorTo = (n, u) => Math.floor(n * u * (1 + 4 * Number.EPSILON)) / u;
+const ceilTo = (n, u) => Math.ceil(n * u * (1 - 4 * Number.EPSILON)) / u;
+
+// v = {m:'kr'|'us'|'coin', d:'a'|'q', p0, q0, rows:[{p,a,q}], now, fee, cut}
+function calc(v) {
+  const bad = [], missing = [], skipped = [], small = [];
+  const pos = (id, t, whole) => {
+    if (!has(t)) return null;
+    const n = num(t);
+    if (!(n > 0) || (whole && !Number.isInteger(n))) { bad.push(id); return null; }
+    return n;
+  };
+  const whole = v.m === 'kr';
+  const p0 = pos('p0', v.p0), q0 = pos('q0', v.q0, whole);
+  if (!has(v.p0)) missing.push('p0');
+  if (!has(v.q0)) missing.push('q0');
+  const now = pos('now', v.now);
+  let f = 0, cut = null;
+  if (has(v.fee)) { f = num(v.fee) / 100; if (!(f >= 0 && f < 1)) bad.push('fee'); }
+  if (has(v.cut)) { cut = num(v.cut) / 100; if (!(cut > 0 && cut < 1)) bad.push('cut'); }
+
+  const buys = [];
+  v.rows.forEach((row, i) => {
+    const n = i + 2, key = v.d === 'a' ? 'a' : 'q';
+    const p = pos('rp' + i, row.p), x = pos('r' + key + i, row[key], whole && key === 'q');
+    if (!has(row.p) && !has(row[key])) return;
+    if (!has(row.p) || !has(row[key])) return skipped.push(n);
+    if (p === null || x === null) return;
+    const qty = key === 'q' ? x : floorTo(x / p, UNIT[v.m]);
+    if (!(qty > 0)) return small.push(n);
+    buys.push({n, price: p, qty, spend: qty * p, left: key === 'a' ? Math.max(0, x - qty * p) : 0});
+  });
+  const out = {bad, missing, skipped, small};
+  if (bad.length || missing.length || !buys.length) return out;
+
+  let qty = q0, sum = p0 * q0;
+  const loss = (price, s, q) => s * (1 + f) - q * price * (1 - f);
+  const stages = [{n: 1, avg: p0, qty, cost: sum * (1 + f)}];
+  for (const b of buys) {
+    qty += b.qty; sum += b.spend;
+    stages.push({...b, avg: sum / qty, qty, cost: sum * (1 + f), add: b.qty});
+  }
+  const end = stages.at(-1), lastPrice = buys.at(-1).price;
+  const even = sum * (1 + f) / (qty * (1 - f));
+  const ref = now ?? lastPrice, down = lastPrice * 0.9;
+  const stop = cut === null ? null : end.avg * (1 - cut);
+  return {...out, result: {
+    p0, avg: end.avg, qty, cost: end.cost, stages, even, now, lastPrice, ref,
+    rise: even / ref - 1, change: end.avg / p0 - 1,
+    down, lossNow: loss(down, p0 * q0, q0), lossAll: loss(down, sum, qty),
+    stop, stopLoss: stop === null ? null : loss(stop, sum, qty)
+  }};
+}
+
+// 목표 평단을 만들려면 살 값에 몇 개를 더 사야 하나
+function target(v) {
+  if (!has(v.tp) && !has(v.tb)) return {msg: '목표 평단과 살 값을 넣으면 필요한 수량과 돈이 나옵니다.'};
+  const p0 = num(v.p0), q0 = num(v.q0), t = num(v.tp), p = num(v.tb), f = has(v.fee) ? num(v.fee) / 100 : 0;
+  if (!(p0 > 0 && q0 > 0)) return {msg: '지금 가진 것의 평단과 수량을 먼저 넣어 주세요.'};
+  if (!has(v.tp) || !has(v.tb)) return {msg: '목표 평단과 살 값을 모두 넣어 주세요.'};
+  if (!(t > 0 && p > 0 && f >= 0 && f < 1)) return {msg: '숫자를 0보다 크게 넣어 주세요.'};
+  if (t === p0) return {msg: '목표가 지금 평단과 같아 더 살 것이 없습니다.'};
+  if (t === p) return {msg: '못 만듭니다. 살 값과 같은 평단은 아무리 많이 사도 닿지 않습니다.'};
+  if (!((t - p) * (p0 - t) > 0)) return {msg: '못 만듭니다. 목표 평단은 살 값과 지금 평단 사이여야 합니다.'};
+  const qty = ceilTo(q0 * (p0 - t) / (t - p), UNIT[v.m]);
+  return {qty, money: qty * p * (1 + f), avg: (p0 * q0 + p * qty) / (q0 + qty)};
+}
+
+// 100 이상은 소수 1자리, 1 이상은 4자리, 그보다 작으면 유효숫자 4개(작은 값이 0 으로 안 보이게). 미국 달러는 센트까지
+function fmt(n, m) {
+  const a = Math.abs(n);
+  return n.toLocaleString('en-US', a >= 1 && m === 'us' ? {maximumFractionDigits: 2}
+    : a >= 100 ? {maximumFractionDigits: 1} : a >= 1 || a === 0 ? {maximumFractionDigits: 4} : {maximumSignificantDigits: 4});
+}
+function fmtQty(n, m) {
+  const d = {kr: 0, us: 6, coin: 8}[m];
+  return n.toLocaleString('en-US', !d || Number(n.toFixed(d)) ? {maximumFractionDigits: d} : {maximumSignificantDigits: 4});
+}
+function commas(text) {
+  const [head, ...rest] = text.replace(/,/g, '').split('.');
+  return [head.replace(/\B(?=(\d{3})+(?!\d))/g, ','), ...rest].join('.');
+}
+
+// 링크: 숫자는 # 뒤에만(서버로 안 감)
+const KEYS = ['p0', 'q0', 'now', 'fee', 'cut', 'tp', 'tb'];
+function toHash(v) {
+  const s = new URLSearchParams({m: v.m, c: v.c, d: v.d}), raw = t => String(t ?? '').replace(/,/g, '');
+  for (const k of KEYS) if (has(v[k])) s.set(k, raw(v[k]));
+  for (const r of v.rows) s.append('r', [r.p, r.a, r.q].map(raw).join('_'));
+  return s.toString();
+}
+function fromHash(hash) {
+  const s = new URLSearchParams(hash.replace(/^#/, ''));
+  if (!s.has('m')) return null;
+  const clean = t => /^[\d.]{1,20}$/.test(t ?? '') ? commas(t) : '';
+  const pick = (k, list) => list.includes(s.get(k)) ? s.get(k) : list[0];
+  const v = {m: pick('m', ['kr', 'us', 'coin']), c: pick('c', ['krw', 'usdt']), d: pick('d', ['a', 'q'])};
+  for (const k of KEYS) v[k] = clean(s.get(k));
+  v.rows = s.getAll('r').slice(0, MAXROWS).map(x => { const [p, a, q] = x.split('_').map(clean); return {p: p ?? '', a: a ?? '', q: q ?? ''}; });
+  if (!v.rows.length) v.rows = [{p: '', a: '', q: ''}];
+  return v;
+}
+/*calc-end*/
+
+const $ = id => document.getElementById(id);
+const EXAMPLE = {
+  kr:   {p0: '72,000', q0: '50', p: '65,000', a: '1,000,000', now: '64,000'},
+  us:   {p0: '200', q0: '10', p: '170', a: '1,000', now: '165'},
+  krw:  {p0: '3,000', q0: '100', p: '2,500', a: '200,000', now: '2,400'},
+  usdt: {p0: '0.6', q0: '1,000', p: '0.5', a: '300', now: '0.48'}
+};
+const S = {m: 'kr', c: 'krw', d: 'a', example: true};
+const unitMoney = () => S.m === 'kr' || (S.m === 'coin' && S.c === 'krw') ? '원' : S.m === 'us' ? '달러' : 'USDT';
+const unitQty = () => S.m === 'coin' ? '개' : '주';
+const money = n => fmt(n, S.m) + (unitMoney() === 'USDT' ? ' USDT' : unitMoney());
+const qtyText = n => fmtQty(n, S.m) + unitQty();
+const percent = x => {
+  const a = Math.abs(x * 100);
+  return a && a < 0.05 ? '0.1% 미만' : a.toLocaleString('en-US', {maximumFractionDigits: 1}) + '%';
+};
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+function field(labelText, id, unitClass, value) {
+  const label = el('label', '', labelText), box = el('span', 'field'), input = el('input');
+  input.id = id; input.inputMode = 'decimal'; input.autocomplete = 'off'; input.value = value;
+  box.append(input, el('span', unitClass)); label.append(box);
+  return label;
+}
+const readRows = () => [...$('rows').children].map(r => ({p: r.dataset.p, a: r.dataset.a, q: r.dataset.q}));
+function drawRows(rows) {
+  $('rows').replaceChildren(...rows.map((data, i) => {
+    const row = el('div', 'row'), head = el('div', 'rowhead'), del = el('button', 'del', '빼기'), two = el('div', 'two');
+    Object.assign(row.dataset, data);
+    del.type = 'button'; del.setAttribute('aria-label', `${i + 2}차 빼기`); del.hidden = rows.length === 1;
+    del.onclick = () => { const next = readRows(); next.splice(i, 1); drawRows(next); touched(); $('add').focus(); };
+    head.append(el('b', '', `${i + 2}차`), del);
+    two.append(field('살 값', 'rp' + i, 'money', data.p),
+      S.d === 'a' ? field('금액', 'ra' + i, 'money', data.a) : field('수량', 'rq' + i, 'unit', data.q));
+    row.append(head, two);
+    return row;
+  }));
+  $('add').disabled = rows.length >= MAXROWS;
+  $('add').textContent = rows.length >= MAXROWS ? '10차까지 넣었습니다' : '차수 더하기';
+}
+
+function state() {
+  const v = {m: S.m, c: S.c, d: S.d, rows: readRows()};
+  for (const k of KEYS) v[k] = $(k).value;
+  return v;
+}
+function load(v) {
+  Object.assign(S, {m: v.m, c: v.c, d: v.d});
+  for (const k of KEYS) $(k).value = v[k] ?? '';
+  drawRows(v.rows);
+  render();
+}
+function example(m, c) {
+  const e = EXAMPLE[m === 'coin' ? c : m];
+  S.example = true;
+  // 수량으로 바꿔도 예시가 보이게 금액으로 살 수 있는 수량을 같이 채움
+  load({m, c, d: S.d, p0: e.p0, q0: e.q0, now: e.now, rows: [{p: e.p, a: e.a, q: commas(String(floorTo(num(e.a) / num(e.p), m === 'kr' ? 1 : 100)))}]});
+}
+
+// 긴 숫자는 글자를 줄여 칸 안에
+function fit(node, max, min) {
+  node.style.fontSize = max + 'px';
+  node.style.whiteSpace = '';
+  for (let s = max; s > min && node.scrollWidth > node.clientWidth; ) node.style.fontSize = --s + 'px';
+  if (node.scrollWidth > node.clientWidth) { node.style.whiteSpace = 'normal'; node.style.overflowWrap = 'anywhere'; }
+}
+
+const marks = ['old', 'new', 'now'].map(k => {
+  const m = {dot: el('i', 'dot ' + k), tag: el('span', 'tag ' + k), stem: el('i', 'stem')};
+  $('plot').append(m.stem, m.tag, m.dot);
+  return m;
+});
+// 가격 자리: 선 위(0), 선 아래(1), 셋이 한 점에 몰릴 때만 더 위(2)
+function plot(r) {
+  $('plot').hidden = !r;
+  if (!r) return;
+  const vals = [r.p0, r.avg, r.ref], names = ['기존 평단', '새 평단', r.now === null ? '산 값' : '현재가'];
+  const lo = Math.min(...vals), span = Math.max(...vals) - lo, W = $('plot').clientWidth;
+  // 값이 같은 것은 이름을 하나로 묶음
+  const same = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(a, b);
+  const spots = vals.map((v, i) => ({i, x: (span ? 0.04 + 0.92 * (v - lo) / span : 0.5) * W, head: vals.findIndex(u => same(u, v))})).sort((a, b) => a.x - b.x);
+  const used = [[], []], y = 45; // 선 위, 선 아래
+  for (const s of spots) {
+    const {dot, tag, stem} = marks[s.i];
+    dot.hidden = tag.hidden = stem.hidden = s.head !== s.i;
+    if (s.head !== s.i) continue;
+    tag.replaceChildren(names.filter((_, j) => same(vals[j], vals[s.i])).join(', '), el('b', '', fmt(vals[s.i], S.m)));
+    const w = tag.offsetWidth, left = Math.max(0, Math.min(W - w, s.x - w / 2));
+    const lane = used[0].every(([a, b]) => left > b + 4 || left + w < a - 4) ? 0 : 1;
+    used[lane].push([left, left + w]);
+    $('plot').style.height = (used[1].length ? 94 : 62) + 'px';
+    dot.style.left = stem.style.left = s.x + 'px';
+    tag.style.left = left + 'px'; tag.style.top = (lane ? y + 14 : 0) + 'px';
+    stem.style.top = (lane ? y : 33) + 'px';
+    stem.style.height = (lane ? 14 : y - 33) + 'px';
+  }
+  // 현재가가 새 평단 아래면 그 사이를 칠함
+  const xs = [1, 2].map(i => spots.find(s => s.i === i).x);
+  $('gap').style.left = Math.min(...xs) + 'px';
+  $('gap').style.width = r.ref < r.avg ? Math.abs(xs[1] - xs[0]) + 'px' : '0';
+}
+
+function setLoss(node, n) {
+  const even = Math.abs(n) < 1e-9;
+  node.textContent = even ? '손익 없음' : n > 0 ? money(n) + ' 손실' : money(-n) + ' 이익';
+  node.className = even ? '' : n > 0 ? 'down' : 'up';
+}
+const NAME = id => ({p0: '평단', q0: '수량', now: '현재가', fee: '수수료', cut: '손절'})[id]
+  ?? `${+id.slice(2) + 2}차 ${({p: '살 값', a: '금액', q: '수량'})[id[1]]}`;
+
+function render() {
+  for (const group of ['market', 'cur', 'mode']) {
+    const value = S[{market: 'm', cur: 'c', mode: 'd'}[group]];
+    for (const b of $(group).children) b.setAttribute('aria-pressed', b.dataset.v === value);
+  }
+  $('cur').hidden = S.m !== 'coin';
+  document.querySelectorAll('.money').forEach(e => e.textContent = unitMoney());
+  document.querySelectorAll('.unit').forEach(e => e.textContent = unitQty());
+  $('example').hidden = !S.example;
+  $('manual').hidden = true;
+
+  const v = state(), c = calc(v), r = c.result;
+  document.querySelectorAll('.left input').forEach(i => i.setAttribute('aria-invalid', c.bad.includes(i.id)));
+  const notes = [];
+  if (c.bad.length) {
+    notes.push('다시 넣어 주세요: ' + c.bad.map(NAME).join(', '));
+    notes.push(c.bad.some(id => id === 'fee' || id === 'cut') ? '%는 100보다 작게 넣습니다.'
+      : S.m === 'kr' && c.bad.some(id => id === 'q0' || id.startsWith('rq')) ? '값은 0보다 크게, 국내 주식 수량은 1주 단위입니다.' : '0보다 큰 숫자만 됩니다.');
+  } else if (c.missing.length) notes.push('빈 칸을 넣어 주세요: ' + c.missing.map(NAME).join(', '));
+  else if (!r && !c.small.length) notes.push(`추가 매수의 살 값과 ${S.d === 'a' ? '금액' : '수량'}을 넣어 주세요.`);
+  if (c.small.length) notes.push(`${c.small.join(', ')}차는 금액이 살 값보다 적어 살 수 없습니다.`);
+  if (r && c.skipped.length) notes.push(`${c.skipped.join(', ')}차는 빈 칸이 있어 뺐습니다.`);
+  $('msg').textContent = notes.join(' ');
+  $('card').classList.toggle('empty', !r);
+
+  $('big').textContent = r ? money(r.avg) : '–';
+  $('fromto').textContent = r ? `기존 ${money(r.p0)} → 새 ${money(r.avg)}` : '';
+  const flat = r && Math.abs(r.change) < 1e-9;
+  $('pct').textContent = !r ? '' : flat ? '평단이 그대로입니다' : `평단 ${percent(r.change)} ${r.change < 0 ? '낮아짐' : '높아짐'}`;
+  $('pct').className = !r || flat ? '' : r.change < 0 ? 'down' : 'up';
+  $('tqty').textContent = r ? qtyText(r.qty) : '–';
+  $('tcost').textContent = r ? money(r.cost) : '–';
+  const over = r && r.rise < -1e-9;
+  $('trisecap').textContent = over ? '본전보다 위' : '본전까지 오름폭';
+  $('trise').textContent = !r ? '–' : over ? percent(r.ref / r.even - 1) : r.rise > 1e-9 ? '+' + percent(r.rise) : '0%';
+  $('trise').className = r ? 'up' : '';
+  $('basis').textContent = !r ? '' : (r.now === null ? `오름폭은 마지막 산 값 ${money(r.ref)} 기준` : `오름폭은 현재가 ${money(r.ref)} 기준`)
+    + (has(v.fee) ? `, 본전 ${money(r.even)}` : '');
+  $('left').textContent = r && S.m === 'kr' && r.stages.some(s => s.left > 0)
+    ? `남는 돈 ${money(r.stages.reduce((a, s) => a + (s.left ?? 0), 0))} (한 주가 안 되는 나머지)` : '';
+
+  $('drop').hidden = $('tabsec').hidden = !r;
+  if (r) {
+    $('dropnote').textContent = `마지막 산 값에서 10% 더 내린 ${money(r.down)}일 때`;
+    setLoss($('lnow'), r.lossNow); setLoss($('lall'), r.lossAll);
+    fit($('lnow'), 18, 12); fit($('lall'), 18, 12);
+    $('stopline').replaceChildren();
+    if (r.stop !== null) {
+      const amount = el('b');
+      setLoss(amount, r.stopLoss);
+      $('stopline').append(`손절 값 ${money(r.stop)}(새 평단에서 ${v.cut.trim()}% 아래)에 팔면 `, amount);
+    }
+    $('tbody').replaceChildren(...r.stages.map(s => {
+      const tr = el('tr');
+      tr.append(...[s.n === 1 ? '지금' : s.n + '차', fmt(s.avg, S.m), fmtQty(s.qty, S.m), fmt(s.cost, S.m)].map((t, i) => {
+        const td = el('td', '', t);
+        td.dataset.k = ['', '평단', '총 수량', '들어간 돈'][i];
+        return td;
+      }));
+      return tr;
+    }));
+  }
+
+  const t = target(v);
+  $('tout').textContent = t.msg ?? `${money(num(v.tb))}에 ${qtyText(t.qty)}를 더 사야 합니다. 드는 돈 ${money(t.money)}, 그때 평단 ${money(t.avg)}.`;
+  $('copy').disabled = !r;
+  $('barv').textContent = r ? money(r.avg) : '–';
+
+  fit($('big'), 42, 22);
+  ['tqty', 'tcost', 'trise'].forEach(id => fit($(id), 15, 11));
+  document.querySelectorAll('.field input').forEach(i => {
+    i.style.fontSize = '';
+    for (let s = 17; s > 10 && i.clientWidth && i.scrollWidth > i.clientWidth; ) i.style.fontSize = --s + 'px';
+  });
+  const table = $('tabwrap').firstElementChild;
+  table.classList.remove('stack');
+  table.style.fontSize = '';
+  for (let s = 14; s > 12 && table.offsetWidth > $('tabwrap').clientWidth; ) table.style.fontSize = --s + 'px';
+  if (table.offsetWidth > $('tabwrap').clientWidth) table.classList.add('stack');
+  plot(r);
+}
+
+function touched() { S.example = false; render(); }
+document.addEventListener('input', e => {
+  const i = e.target;
+  if (i.tagName !== 'INPUT') return;
+  // 쉼표를 다시 넣어도 글자 치던 자리가 안 밀리게
+  const before = i.value.slice(0, i.selectionStart).replace(/,/g, '').length;
+  i.value = commas(i.value);
+  let pos = 0;
+  for (let seen = 0; seen < before && pos < i.value.length; pos++) if (i.value[pos] !== ',') seen++;
+  i.setSelectionRange(pos, pos);
+  const row = i.closest('.row');
+  if (row) row.dataset[i.id[1]] = i.value;
+  touched();
+});
+$('market').onclick = e => {
+  const m = e.target.dataset.v;
+  if (!m || m === S.m) return;
+  if (S.example) return example(m, S.c);
+  S.m = m; render();
+};
+$('cur').onclick = e => {
+  const c = e.target.dataset.v;
+  if (!c || c === S.c) return;
+  if (S.example) return example(S.m, c);
+  S.c = c; render();
+};
+$('mode').onclick = e => {
+  const d = e.target.dataset.v;
+  if (!d || d === S.d) return;
+  const rows = readRows(); S.d = d; drawRows(rows); render();
+};
+$('add').onclick = () => {
+  const rows = readRows();
+  if (rows.length >= MAXROWS) return;
+  drawRows([...rows, {p: '', a: '', q: ''}]); touched();
+  $('rp' + rows.length).focus();
+};
+
+async function copy(button, text) {
+  const label = button.dataset.label ??= button.textContent, box = $('manual');
+  box.value = text;
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch {}
+  if (!ok) { // 끼워진 화면 등에서 막히면 선택해서 복사
+    box.hidden = false; box.select(); box.setSelectionRange(0, text.length);
+    try { ok = document.execCommand('copy'); } catch {}
+  }
+  box.hidden = ok;
+  button.textContent = ok ? '복사했습니다' : '아래 글을 길게 눌러 복사';
+  clearTimeout(button.timer);
+  button.timer = setTimeout(() => button.textContent = label, 2000);
+}
+const pageUrl = () => location.href.split('#')[0];
+$('copy').onclick = () => {
+  const v = state(), r = calc(v).result;
+  if (!r) return;
+  copy($('copy'), ['물타기 계산',
+    `지금 ${money(r.p0)}에 ${qtyText(r.stages[0].qty)}`,
+    ...r.stages.slice(1).map(s => `${s.n}차 ${money(s.price)}에 ${qtyText(s.add)} 더 사면 평단 ${money(s.avg)}`),
+    `새 평단 ${money(r.avg)}`, `총 수량 ${qtyText(r.qty)}`,
+    `총 들어간 돈 ${money(r.cost)}` + (has(v.fee) ? ` (수수료 ${v.fee}% 포함)` : ''),
+    `본전 값 ${money(r.even)}`,
+    ...(r.stop === null ? [] : [`손절 값 ${money(r.stop)}`]),
+    '투자 권유가 아닙니다.'].join('\n'));
+};
+$('link').onclick = () => copy($('link'), pageUrl() + '#' + toHash(state()));
+const dropHash = () => { if (location.hash) history.replaceState(null, '', pageUrl()); };
+$('reset').onclick = () => { dropHash(); S.d = 'a'; example('kr', 'krw'); };
+$('clear').onclick = () => {
+  dropHash(); S.example = false;
+  load({m: S.m, c: S.c, d: S.d, rows: [{p: '', a: '', q: ''}]});
+  $('p0').focus();
+};
+
+// 결과 카드가 위로 사라지면 아래 얇은 줄
+new IntersectionObserver(([e]) => $('bar').hidden = e.isIntersecting || e.boundingClientRect.top > 0).observe($('card'));
+$('bar').onclick = () => $('card').scrollIntoView({block: 'start'});
+// 자판이 떠서 화면이 줄어도 치던 칸이 아래 줄에 안 가리게
+window.visualViewport?.addEventListener('resize', () => {
+  const a = document.activeElement;
+  if (a?.tagName === 'INPUT') a.scrollIntoView({block: 'nearest'});
+});
+let width = 0;
+new ResizeObserver(([e]) => { if (e.contentRect.width !== width) { width = e.contentRect.width; render(); } }).observe($('card'));
+
+// 넓은 화면에서는 '더 빠지면'을 결과 카드 밑으로
+const wide = matchMedia('(min-width:960px)');
+const place = () => wide.matches ? $('side').append($('drop')) : document.querySelector('details.box').before($('drop'));
+wide.addEventListener('change', place);
+place();
+function start() {
+  const v = fromHash(location.hash);
+  if (!v) return example('kr', 'krw');
+  S.example = false;
+  load(v);
+  if (has(v.tp) || has(v.tb)) document.querySelector('details.box').open = true;
+}
+addEventListener('hashchange', start);
+start();
+</script>
+</body>
+</html>
