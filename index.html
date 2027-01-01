@@ -134,6 +134,7 @@ table{font-size:13px}th,td{padding-left:5px}
 #bar{display:none}
 }
 @media (min-width:960px) and (min-height:700px){#side{position:sticky;top:16px}}
+.exit{margin:20px 0 0;font-size:15px;line-height:1.5;font-weight:700}
 .room{color:var(--fg);display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:12px;border:1px solid currentColor;border-radius:12px;font-weight:700;text-decoration:none}
 #cur-pl:empty{display:none}
 </style>
@@ -235,7 +236,8 @@ table{font-size:13px}th,td{padding-left:5px}
 <button type="button" id="reset">처음으로</button>
 <button type="button" id="clear">비우기</button>
 </div>
-<a class="room" href="https://t.me/yangbong_tori" rel="noopener noreferrer" target="_blank">양봉토리 무료방 보기</a>
+<p class="exit">평단 계산했으면 이제 진입 전에 손절선부터 박아 두면 됨</p>
+<a class="room" href="https://t.me/yangbong_tori" rel="noopener noreferrer" target="_blank">매일 아침 9시 무료 종목 기록 보기</a>
 <textarea id="manual" rows="8" readonly hidden aria-label="복사할 글"></textarea>
 
 <footer>
@@ -245,7 +247,7 @@ table{font-size:13px}th,td{padding-left:5px}
 <h2>자주 묻는 질문</h2>
 <details><summary>물타기하면 손실이 줄어드나요?</summary><p>아니요. 평단만 내려가고 걸린 돈은 커집니다. 산 뒤에 값이 더 빠지면 잃는 돈도 그만큼 늘어납니다.</p></details>
 <details><summary>본전 값은 어떻게 구하나요?</summary><p>수수료를 비우면 새 평단이 본전 값입니다. 수수료를 넣으면 새 평단 × (1 + 수수료) ÷ (1 − 수수료)입니다.</p></details>
-<details><summary>수수료는 어떻게 넣나요?</summary><p>한 번 사고팔 때의 비율을 %로 넣습니다. 지금 가진 것과 추가 매수에 같은 비율로, 살 때와 팔 때 모두 셈합니다. 세금과 환전 비용은 넣지 않습니다.</p></details>
+<details><summary>수수료는 어떻게 넣나요?</summary><p>한 번 사고팔 때의 비율을 %로 넣습니다. 지금 가진 것과 추가 매수에 같은 비율로, 살 때와 팔 때 모두 셈합니다. 세금과 환전 비용은 넣지 않습니다.<br>(참고: 업비트 원화마켓 기본 0.05%)</p></details>
 <details><summary>넣은 숫자가 저장되나요?</summary><p>저장되지 않고 어디로도 보내지 않습니다. 링크 복사를 누르면 주소의 # 뒤에만 숫자가 담기니, 그 링크를 받은 사람은 숫자를 볼 수 있습니다.</p></details>
 <p>입력한 숫자로만 계산하는 도구이며 투자 권유가 아닙니다.</p>
 </footer>
